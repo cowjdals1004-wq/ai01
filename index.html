@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>기억의 병: 2026 타임캡슐 우체국 🫙✨</title>
+  <style>
+    /* ==========================================================================
+       1. 디자인 토큰 (빈티지 페이퍼 & 보태니컬 아날로그 무드)
+       ========================================================================== */
+    :root {
+      --bg-cream: #FAF6F0;
+      --bg-paper: #FFFDF9;
+      --bg-sub: #F2EBE0;
+      --primary-terracotta: #D96B52;
+      --primary-terracotta-dark: #BA533C;
+      --secondary-sage: #5E7A68;
+      --secondary-sage-light: #E6EFE9;
+      --accent-gold: #D4A359;
+      --accent-gold-light: #FBF1DE;
+      --text-charcoal: #332B25;
+      --text-muted: #786B61;
+      --border-paper: #E3D8C8;
+      --shadow-soft: 0 14px 34px rgba(51, 43, 37, 0.09);
+      --shadow-card: 0 8px 22px rgba(51, 43, 37, 0.06);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-cream);
+      /* 아날로그 한지/코튼 페이퍼 미세 텍스처 느낌 */
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(212, 163, 89, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 85% 82%, rgba(94, 122, 104, 0.1) 0%, transparent 48%);
+      color: var(--text-charcoal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       2. 배경 반딧불 & 반짝이 캔버스
+       ========================================================================== */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       3. 상단 헤더 & 우체국 소인 배지
+       ========================================================================== */
+    .app-header {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .postmark-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px dashed var(--primary-terracotta);
+      background: var(--bg-paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 12px rgba(217, 107, 82, 0.14);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-charcoal);
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-paper);
+      color: var(--text-charcoal);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 10px rgba(51, 43, 37, 0.04);
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent-gold);
+      transform: translateY(-1px);
+      background: var(--accent-gold-light);
+    }
+
+    /* ==========================================================================
+       4. 메인 레이아웃 (좌측 유리병 스테이지 + 우측 쪽지 작성/봉인 데스크)
+       ========================================================================== */
+    .main-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 6px 22px 28px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    /* 좌측 유리병 무대 */
+    .jar-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(255, 253, 249, 0.75) 0%, rgba(242, 235, 224, 0.85) 100%);
+      border: 2px solid var(--border-paper);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px 22px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .jar-status-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 6px;
+    }
+
+    .count-tag {
+      background: var(--secondary-sage-light);
+      color: var(--secondary-sage);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .seal-status-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-paper);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .seal-status-tag.sealed {
+      background: #FDECE8;
+      color: var(--primary-terracotta-dark);
+      border-color: #F3C2B7;
+    }
+
+    /* 유리병 SVG 컨테이너 */
+    .jar-visual-wrap {
+      position: relative;
+      width: 290px;
+      height: 365px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      margin: 4px 0;
+    }
+
+    /* 유리병 흔들기 키프레임 애니메이션 */
+    @keyframes jarShake {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      15% { transform: rotate(-5.5deg) translateY(-4px); }
+      30% { transform: rotate(5deg) translateY(-2px); }
+      45% { transform: rotate(-4deg) translateY(-3px); }
+      60% { transform: rotate(3.5deg) translateY(-1px); }
+      75% { transform: rotate(-2deg) translateY(0); }
+    }
+
+    .jar-visual-wrap.shaking {
+      animation: jarShake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* 코르크 마개 & 밀랍 인장 전환 애니메이션 */
+    #cork-stopper {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+      transform: translateY(-34px);
+      opacity: 0;
+    }
+
+    .jar-sealed #cork-stopper {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes stampDrop {
+      0% { transform: scale(2.1); opacity: 0; }
+      70% { transform: scale(0.92); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    #wax-seal-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .jar-sealed #wax-seal-group {
+      animation: stampDrop 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+
+    /* 유리병 속 쪽지 아이템 호버/등장 애니메이션 */
+    @keyframes noteDropIn {
+      0% { transform: translateY(-140px) rotate(-25deg) scale(0.7); opacity: 0; }
+      75% { transform: translateY(6px) rotate(4deg) scale(1.03); opacity: 1; }
+      100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    .jar-note-item {
+      cursor: pointer;
+      transition: transform 0.22s ease;
+    }
+
+    .jar-note-item:hover {
+      filter: brightness(1.04);
+    }
+
+    .jar-note-new {
+      animation: noteDropIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 유리병 하단 인터랙션 버튼 모음 */
+    .jar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .action-chip-btn {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-paper);
+      color: var(--text-charcoal);
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 8px rgba(51, 43, 37, 0.04);
+    }
+
+    .action-chip-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--secondary-sage);
+      background: var(--secondary-sage-light);
+    }
+
+    .action-chip-btn.seal-trigger {
+      background: var(--accent-gold-light);
+      border-color: var(--accent-gold);
+      color: #7A541D;
+    }
+
+    .action-chip-btn.seal-trigger:hover {
+      background: #F7E4C1;
+    }
+
+    .jar-helper-text {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       5. 우측 우체국 편지 작성 데스크 카드
+       ========================================================================== */
+    .desk-card {
+      background: var(--bg-paper);
+      border: 2px solid var(--border-paper);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+
+    .desk-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px dashed var(--border-paper);
+      padding-bottom: 12px;
+    }
+
+    .desk-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-charcoal);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .date-stamp {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary-terracotta);
+      border: 1.5px solid var(--primary-terracotta);
+      padding: 2px 9px;
+      border-radius: 6px;
+      transform: rotate(-2deg);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-charcoal);
+      margin-bottom: 7px;
+    }
+
+    /* 감정 스티커 선택 그리드 */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .mood-btn {
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.18s ease;
+    }
+
+    .mood-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .mood-btn.active {
+      background: #FFF1EE;
+      border-color: var(--primary-terracotta);
+      box-shadow: 0 4px 10px rgba(217, 107, 82, 0.16);
+    }
+
+    .mood-emoji {
+      font-size: 1.35rem;
+    }
+
+    .mood-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-charcoal);
+    }
+
+    /* 편지지 색종이 컬러 선택 */
+    .paper-color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .paper-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(51, 43, 37, 0.18);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+    }
+
+    .paper-swatch.active {
+      transform: scale(1.16);
+      border-color: var(--text-charcoal);
+      box-shadow: 0 0 0 3px var(--bg-paper), 0 0 0 5px var(--primary-terracotta);
+    }
+
+    /* 입력 폼 (보내는 이 & 메시지 본문) */
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text-charcoal);
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--secondary-sage);
+      background: #FFFFFF;
+    }
+
+    .letter-textarea {
+      width: 100%;
+      min-height: 112px;
+      resize: none;
+      border: 1.5px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-charcoal);
+      outline: none;
+      transition: background-color 0.3s ease, border-color 0.2s ease;
+      /* 아날로그 편지지 줄무늬 */
+      background-image: linear-gradient(transparent 95%, rgba(51, 43, 37, 0.08) 95%);
+      background-size: 100% 26px;
+    }
+
+    .letter-textarea:focus {
+      border-color: var(--primary-terracotta);
+    }
+
+    .char-counter {
+      text-align: right;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* 주요 제출 버튼 */
+    .submit-note-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary-terracotta), #E37E66);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px rgba(217, 107, 82, 0.28);
+      transition: all 0.2s ease;
+    }
+
+    .submit-note-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(217, 107, 82, 0.38);
+    }
+
+    .submit-note-btn:active {
+      transform: translateY(0);
+    }
+
+    /* 봉인 상태 안내 오버레이 (유리병이 봉인되었을 때 데스크 위에 표시) */
+    .sealed-desk-notice {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--accent-gold-light);
+      border: 2px dashed var(--accent-gold);
+      border-radius: var(--radius-lg);
+      gap: 12px;
+    }
+
+    body.is-sealed .write-form-wrap {
+      display: none;
+    }
+
+    body.is-sealed .sealed-desk-notice {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       6. 모달 (기억 쪽지 읽기 모달 & 기획서 정보 모달)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(51, 43, 37, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes cardPop {
+      from { transform: translateY(18px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--bg-paper);
+      border: 2px solid var(--border-paper);
+      border-radius: var(--radius-xl);
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 22px 48px rgba(30, 22, 16, 0.28);
+      animation: cardPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-paper);
+      background: var(--bg-cream);
+      color: var(--text-charcoal);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 쪽지 상세 보기 편지지 박스 */
+    .opened-letter-sheet {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1.5px solid rgba(51, 43, 37, 0.14);
+      margin-bottom: 16px;
+      position: relative;
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.5);
+    }
+
+    .letter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(51, 43, 37, 0.16);
+    }
+
+    .letter-body-text {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--text-charcoal);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      min-height: 85px;
+    }
+
+    .letter-sign {
+      margin-top: 14px;
+      text-align: right;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-charcoal);
+    }
+
+    /* 기획서 테이블 스타일 */
+    .brief-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .brief-item {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+    }
+
+    .brief-item strong {
+      display: block;
+      color: var(--primary-terracotta-dark);
+      font-size: 0.8rem;
+      margin-bottom: 3px;
+    }
+
+    /* 토스트 알림 */
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-charcoal);
+      color: #FFFDF9;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 60;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       7. 모바일 및 태블릿 반응형 레이아웃
+       ========================================================================== */
+    @media (max-width: 840px) {
+      .main-stage {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 4px 16px 26px;
+      }
+
+      .jar-visual-wrap {
+        width: 245px;
+        height: 305px;
+      }
+
+      .desk-card {
+        padding: 18px;
+      }
+
+      .brand-text h1 {
+        font-size: 1.04rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 배경 반딧불 & 반짝이 캔버스 -->
+  <canvas id="ambient-canvas"></canvas>
+
+  <!-- 상단 헤더 -->
+  <header class="app-header">
+    <div class="brand-box">
+      <div class="postmark-badge" aria-hidden="true">📮</div>
+      <div class="brand-text">
+        <h1>기억의 병: 2026 타임캡슐 우체국</h1>
+        <p>오늘의 온기를 접어 유리병 속에 소중히 보관하세요</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-open-brief" class="pill-btn">
+        <span>📋 기획서 보기</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 스테이지 -->
+  <main class="main-stage">
+    <!-- 좌측: 인터랙티브 유리병 스테이지 -->
+    <section class="jar-stage" aria-label="기억의 유리병">
+      <div class="jar-status-bar">
+        <span class="count-tag">
+          <span>💌 담긴 기억</span>
+          <strong id="note-count">0</strong><span>개</span>
+        </span>
+        <span class="seal-status-tag" id="seal-badge">열려 있는 캡슐</span>
+      </div>
+
+      <!-- 유리병 일러스트 SVG -->
+      <div class="jar-visual-wrap" id="jar-container" title="유리병을 클릭해 흔들어보세요!">
+        <svg id="jar-svg" viewBox="0 0 300 370" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- 유리병 내부 반투명 그라데이션 -->
+            <linearGradient id="glassBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+              <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.28" />
+              <stop offset="80%" stop-color="#E9DFD1" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.65" />
+            </linearGradient>
+            <!-- 유리병 내부 클리핑 영역 -->
+            <clipPath id="jarInteriorClip">
+              <path d="M98 92 H202 L224 128 C236 144 242 164 242 186 V306 C242 328 224 344 202 344 H98 C76 344 58 328 58 306 V186 C58 164 64 144 76 128 L98 92 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- 1. 바닥 그림자 -->
+          <ellipse cx="150" cy="352" rx="92" ry="11" fill="rgba(51, 43, 37, 0.14)" />
+
+          <!-- 2. 유리병 뒷면 본체 -->
+          <path d="M98 92 H202 L224 128 C236 144 242 164 242 186 V306 C242 328 224 344 202 344 H98 C76 344 58 328 58 306 V186 C58 164 64 144 76 128 L98 92 Z"
+                fill="url(#glassBodyGrad)" stroke="#C9B9A6" stroke-width="3" />
+
+          <!-- 3. 유리병 속에 쌓이는 접힌 쪽지 & 별가루 레이어 -->
+          <g id="jar-notes-layer" clip-path="url(#jarInteriorClip)"></g>
+
+          <!-- 4. 유리병 앞면 하이라이트 반사광 -->
+          <path d="M80 148 C74 162 72 178 72 196 V294"
+                stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.72" pointer-events="none" />
+          <path d="M222 160 V284"
+                stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45" pointer-events="none" />
+
+          <!-- 5. 병목 테두리 링 -->
+          <rect x="92" y="80" width="116" height="15" rx="7.5" fill="#F6EFE6" stroke="#C9B9A6" stroke-width="2.5" />
+
+          <!-- 6. 봉인 시 내려오는 코르크 마개 -->
+          <g id="cork-stopper">
+            <path d="M104 44 H196 L190 82 H110 L104 44 Z" fill="#C48F5A" stroke="#9C6B3B" stroke-width="2" />
+            <ellipse cx="150" cy="44" rx="46" ry="7" fill="#D6A472" stroke="#9C6B3B" stroke-width="2" />
+            <!-- 코르크 질감 점 -->
+            <circle cx="126" cy="60" r="1.6" fill="#8C5D30" opacity="0.55" />
+            <circle cx="168" cy="66" r="1.8" fill="#8C5D30" opacity="0.55" />
+            <circle cx="145" cy="72" r="1.4" fill="#8C5D30" opacity="0.55" />
+          </g>
+
+          <!-- 7. 유리병 목에 감긴 노끈 & 보태니컬 택 -->
+          <g id="jar-twine-tag" pointer-events="none">
+            <path d="M93 97 Q150 105 207 97" stroke="#A67C52" stroke-width="3.5" fill="none" />
+            <path d="M93 102 Q150 110 207 102" stroke="#8C6239" stroke-width="2.5" fill="none" />
+            <!-- 매듭에서 내려오는 종이 라벨 -->
+            <line x1="176" y1="103" x2="188" y2="128" stroke="#8C6239" stroke-width="2" />
+            <g transform="translate(174, 126) rotate(8)">
+              <rect x="0" y="0" width="44" height="24" rx="5" fill="#FFFDF9" stroke="#D4A359" stroke-width="1.6" />
+              <circle cx="6" cy="12" r="2" fill="#D4A359" />
+              <text x="25" y="15" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5E7A68">2026</text>
+            </g>
+          </g>
+
+          <!-- 8. 봉인 완료 시 찍히는 붉은 밀랍 인장 (Wax Seal) -->
+          <g id="wax-seal-group">
+            <circle cx="150" cy="104" r="22" fill="#D96B52" stroke="#A8422C" stroke-width="2.5" />
+            <circle cx="150" cy="104" r="16" fill="none" stroke="#F6C5B8" stroke-width="1.5" stroke-dasharray="3 2" />
+            <text x="150" y="109" text-anchor="middle" font-size="13" fill="#FFFDF9">★</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 유리병 하단 조작 버튼 -->
+      <div class="jar-controls">
+        <button type="button" id="btn-shake-jar" class="action-chip-btn">
+          <span>✨ 유리병 흔들기</span>
+        </button>
+        <button type="button" id="btn-random-read" class="action-chip-btn">
+          <span>🎲 기억 하나 꺼내보기</span>
+        </button>
+        <button type="button" id="btn-toggle-seal" class="action-chip-btn seal-trigger">
+          <span id="seal-btn-label">🕯️ 타임캡슐 봉인하기</span>
+        </button>
+      </div>
+      <p class="jar-helper-text">
+        병 속의 접힌 쪽지를 직접 클릭해도 내용을 펼쳐 읽을 수 있어요!
+      </p>
+    </section>
+
+    <!-- 우측: 편지 작성 데스크 -->
+    <section class="desk-card" aria-label="기억 쪽지 작성 데스크">
+      <div class="desk-header">
+        <h2 class="desk-title">
+          <span>✍️</span>
+          <span>오늘의 기억 쪽지 쓰기</span>
+        </h2>
+        <span class="date-stamp" id="today-stamp">2026. 12. 01</span>
+      </div>
+
+      <!-- 작성 폼 영역 -->
+      <div class="write-form-wrap" style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- 1. 감정 스티커 선택 -->
+        <div>
+          <span class="field-label">1. 오늘의 감정 스티커를 골라주세요</span>
+          <div class="mood-grid" id="mood-selector">
+            <!-- JS로 5종 감정 버튼 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 2. 편지지 색상 & 작성자 이름 -->
+        <div class="input-row">
+          <div>
+            <span class="field-label">2. 편지지 색종이</span>
+            <div class="paper-color-row" id="paper-selector">
+              <!-- JS로 5종 파스텔 색종이 버튼 렌더링 -->
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="sender-input">3. 보내는 사람</label>
+            <input
+              type="text"
+              id="sender-input"
+              class="text-input"
+              placeholder="예: 스물셋의 나에게"
+              maxlength="16"
+            />
+          </div>
+        </div>
+
+        <!-- 3. 기억 메시지 입력 -->
+        <div>
+          <label class="field-label" for="message-input">4. 유리병에 담을 이야기</label>
+          <textarea
+            id="message-input"
+            class="letter-textarea"
+            placeholder="올 한 해 가장 고마웠던 순간, 혹은 내년의 나에게 전하고 싶은 따뜻한 한마디를 적어보세요..."
+            maxlength="220"
+          ></textarea>
+          <div class="char-counter">
+            <span id="char-count">0</span> / 220자
+          </div>
+        </div>
+
+        <button type="button" id="btn-put-in-jar" class="submit-note-btn">
+          <span>💌 예쁘게 접어서 유리병에 넣기</span>
+        </button>
+      </div>
+
+      <!-- 유리병이 봉인되었을 때 나타나는 안내 카드 -->
+      <div class="sealed-desk-notice">
+        <div style="font-size: 2.4rem;">🕯️🫙</div>
+        <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--text-charcoal);">
+          2026 타임캡슐이 안전하게 봉인되었어요!
+        </h3>
+        <p style="font-size: 0.86rem; color: var(--text-muted); max-width: 340px;">
+          코르크 마개와 붉은 밀랍 인장이 찍혔습니다. 왼쪽 유리병을 흔들어 반짝이는 기억들을 감상하거나 쪽지를 클릭해 추억을 꺼내보세요.
+        </p>
+        <button type="button" id="btn-unseal-desk" class="pill-btn" style="margin-top: 4px;">
+          <span>🔓 봉인 풀고 쪽지 더 쓰기</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 모달 1: 유리병에서 꺼낸 쪽지 읽기 -->
+  <div class="modal-backdrop" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="modal-note-title" style="font-size: 1.02rem; font-weight: 800; display: flex; align-items: center; gap: 6px;">
+          <span id="modal-mood-icon">🌿</span>
+          <span>유리병에서 꺼낸 기억 조각</span>
+        </h3>
+        <button type="button" class="modal-close-btn" id="btn-close-note-modal" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="opened-letter-sheet" id="opened-sheet">
+        <div class="letter-meta">
+          <span id="modal-note-date">2026.12.01</span>
+          <span id="modal-note-mood-label">#감사한 하루</span>
+        </div>
+        <div class="letter-body-text" id="modal-note-body"></div>
+        <div class="letter-sign" id="modal-note-sender">From. 익명의 우체부</div>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button type="button" id="btn-another-note" class="action-chip-btn" style="flex: 1; justify-content: center;">
+          <span>🎲 다른 기억 꺼내기</span>
+        </button>
+        <button type="button" id="btn-confirm-note" class="submit-note-btn" style="flex: 1; padding: 10px;">
+          <span>다시 병에 넣기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 채워진 기획서(Creative Brief) 확인 -->
+  <div class="modal-backdrop" id="brief-modal" role="dialog" aria-modal="true" aria-labelledby="modal-brief-title">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-top">
+        <h3 id="modal-brief-title" style="font-size: 1.05rem; font-weight: 800;">
+          📋 콘텐츠 기획서 요약
+        </h3>
+        <button type="button" class="modal-close-btn" id="btn-close-brief-modal" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="brief-list">
+        <div class="brief-item">
+          <strong>콘텐츠 제목</strong>
+          기억의 병: 2026 타임캡슐 우체국
+        </div>
+        <div class="brief-item">
+          <strong>제작 목적</strong>
+          한 해를 마무리하는 12월, 바쁜 일상 속 소중했던 순간과 내일의 나에게 전하는 진심을 예쁜 유리병에 담아 봉인하며 따뜻한 위로와 설렘을 전달
+        </div>
+        <div class="brief-item">
+          <strong>주요 사용자</strong>
+          연말을 의미 있게 정리하고 싶은 대학생 및 2030 세대
+        </div>
+        <div class="brief-item">
+          <strong>핵심 기능</strong>
+          1. 감정 스티커(5종) 및 파스텔 편지지 선택 후 기억 쪽지 작성<br />
+          2. 접힌 쪽지가 유리병에 떨어져 쌓이고, 흔들면 반짝이와 함께 찰랑이는 인터랙션<br />
+          3. 코르크 마개와 붉은 밀랍 인장 봉인 및 병 속 기억 랜덤 꺼내기
+        </div>
+        <div class="brief-item">
+          <strong>디자인 콘셉트 & 주요 색상</strong>
+          따뜻한 빈티지 페이퍼 & 보태니컬 아날로그 무드 / 크림 아이보리(#FAF6F0), 테라코타 코랄(#D96B52), 세이지 그린(#5E7A68), 앤티크 골드(#D4A359)
+        </div>
+        <div class="brief-item">
+          <strong>인터랙션 효과</strong>
+          종이접기 낙하 애니메이션, 유리병 흔들림 물리 모션, 밀랍 도장 스탬프 효과, HTML5 Canvas 반딧불 파티클
+        </div>
+      </div>
+
+      <button type="button" id="btn-reset-samples" class="action-chip-btn" style="width: 100%; justify-content: center; margin-top: 14px;">
+        <span>🔄 기본 샘플 쪽지 상태로 초기화</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 안내 토스트 -->
+  <div id="toast-banner" class="toast-banner" role="status"></div>
+
+  <script>
+    /* ==========================================================================
+       1. 데이터 설정 (감정 스티커, 파스텔 색종이, 초기 웰컴 샘플 쪽지)
+       ========================================================================== */
+    const MOODS = [
+      { id: "joy",       emoji: "☀️", label: "기쁨" },
+      { id: "flutter",   emoji: "🌷", label: "설렘" },
+      { id: "gratitude", emoji: "🌿", label: "감사" },
+      { id: "promise",   emoji: "✨", label: "다짐" },
+      { id: "comfort",   emoji: "🧸", label: "위로" }
+    ];
+
+    const PAPER_COLORS = [
+      { id: "peach",  name: "살구빛 편지지", fill: "#F9D5C9", stroke: "#DC9E8C", sheet: "#FFF4F0" },
+      { id: "sage",   name: "세이지 편지지", fill: "#CFE2D6", stroke: "#8FB09C", sheet: "#F2F8F4" },
+      { id: "butter", name: "버터크림 편지지", fill: "#F9E7B8", stroke: "#D4B46A", sheet: "#FFFBEB" },
+      { id: "sky",    name: "겨울하늘 편지지", fill: "#D4E4F4", stroke: "#8FAECA", sheet: "#F3F8FD" },
+      { id: "lilac",  name: "라일락 편지지", fill: "#E4D7F2", stroke: "#A892C4", sheet: "#F8F4FC" }
+    ];
+
+    const INITIAL_SAMPLE_NOTES = [
+      {
+        id: 101,
+        mood: "gratitude",
+        paperId: "sage",
+        sender: "12월의 나",
+        date: "2026. 12. 01",
+        text: "올 한 해 크고 작은 시험과 과제 속에서도 포기하지 않고 여기까지 걸어온 나 자신에게 정말 고맙다고 말해주고 싶어. 수고 많았어!",
+        x: 112,
+        y: 306,
+        rotate: -14,
+        shape: "star"
+      },
+      {
+        id: 102,
+        mood: "flutter",
+        paperId: "peach",
+        sender: "겨울 우체부",
+        date: "2026. 12. 01",
+        text: "첫눈이 내리던 날 친구들과 마셨던 따뜻한 코코아 한 잔의 온기를 기억해. 내년에도 이렇게 소소하지만 확실한 행복들이 가득하길!",
+        x: 165,
+        y: 308,
+        rotate: 12,
+        shape: "envelope"
+      },
+      {
+        id: 103,
+        mood: "promise",
+        paperId: "butter",
+        sender: "2027년을 기다리며",
+        date: "2026. 12. 01",
+        text: "조금 느리더라도 나만의 속도로 단단하게 자라나기. 내일의 나는 오늘보다 조금 더 나를 아끼고 사랑하는 사람이 되어 있을 거야 ✨",
+        x: 138,
+        y: 274,
+        rotate: -5,
+        shape: "scroll"
+      }
+    ];
+
+    /* ==========================================================================
+       2. 상태 관리
+       ========================================================================== */
+    const state = {
+      selectedMood: "gratitude",
+      selectedPaper: "peach",
+      notes: JSON.parse(JSON.stringify(INITIAL_SAMPLE_NOTES)),
+      isSealed: false,
+      activeNoteId: null
+    };
+
+    /* ==========================================================================
+       3. DOM 요소 참조
+       ========================================================================== */
+    const jarContainer = document.getElementById("jar-container");
+    const jarNotesLayer = document.getElementById("jar-notes-layer");
+    const noteCountEl = document.getElementById("note-count");
+    const sealBadgeEl = document.getElementById("seal-badge");
+    const sealBtnLabelEl = document.getElementById("seal-btn-label");
+    const messageInput = document.getElementById("message-input");
+    const senderInput = document.getElementById("sender-input");
+    const charCountEl = document.getElementById("char-count");
+    const toastEl = document.getElementById("toast-banner");
+
+    /* ==========================================================================
+       4. 날짜 자동 표기 및 팔레트 버튼 초기화
+       ========================================================================== */
+    function formatTodayDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}. ${m}. ${d}`;
+    }
+
+    function initControls() {
+      document.getElementById("today-stamp").textContent = formatTodayDate();
+
+      // 감정 스티커 버튼 생성
+      const moodSelector = document.getElementById("mood-selector");
+      MOODS.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `mood-btn ${m.id === state.selectedMood ? "active" : ""}`;
+        btn.innerHTML = `<span class="mood-emoji">${m.emoji}</span><span class="mood-name">${m.label}</span>`;
+        btn.addEventListener("click", () => {
+          state.selectedMood = m.id;
+          moodSelector.querySelectorAll(".mood-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+        moodSelector.appendChild(btn);
+      });
+
+      // 편지지 색상 스와치 생성
+      const paperSelector = document.getElementById("paper-selector");
+      PAPER_COLORS.forEach((p) => {
+        const swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.className = `paper-swatch ${p.id === state.selectedPaper ? "active" : ""}`;
+        swatch.style.backgroundColor = p.fill;
+        swatch.title = p.name;
+        swatch.setAttribute("aria-label", p.name);
+        swatch.addEventListener("click", () => {
+          state.selectedPaper = p.id;
+          paperSelector.querySelectorAll(".paper-swatch").forEach((s) => s.classList.remove("active"));
+          swatch.classList.add("active");
+          applyTextareaPaperTheme();
+        });
+        paperSelector.appendChild(swatch);
+      });
+
+      applyTextareaPaperTheme();
+    }
+
+    function applyTextareaPaperTheme() {
+      const paper = PAPER_COLORS.find((p) => p.id === state.selectedPaper) || PAPER_COLORS[0];
+      messageInput.style.backgroundColor = paper.sheet;
+    }
+
+    messageInput.addEventListener("input", () => {
+      charCountEl.textContent = messageInput.value.length;
+    });
+
+    /* ==========================================================================
+       5. 유리병 내부 접힌 쪽지 SVG 렌더링
+       ========================================================================== */
+    function getFoldedPaperSvg(shape, fill, stroke) {
+      if (shape === "star") {
+        // 별 접기 종이
+        return `
+          <path d="M0 -18 L5.5 -6 L18 -4.5 L8.5 4.2 L11 17 L0 10.5 L-11 17 L-8.5 4.2 L-18 -4.5 L-5.5 -6 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round" />
+        `;
+      } else if (shape === "scroll") {
+        // 돌돌 만 두루마리 쪽지
+        return `
+          <rect x="-18" y="-9" width="36" height="18" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="1.8" />
+          <rect x="-4" y="-10" width="8" height="20" rx="2" fill="#D96B52" opacity="0.82" />
+        `;
+      } else {
+        // 미니 편지봉투 모양
+        return `
+          <rect x="-18" y="-12" width="36" height="24" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.8" />
+          <path d="M-17 -11 L0 2 L17 -11" fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="0" cy="2" r="3" fill="#D96B52" />
+        `;
+      }
+    }
+
+    function renderJarNotes(newlyAddedId = null) {
+      jarNotesLayer.innerHTML = "";
+      noteCountEl.textContent = state.notes.length;
+
+      state.notes.forEach((note) => {
+        const paper = PAPER_COLORS.find((p) => p.id === note.paperId) || PAPER_COLORS[0];
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "jar-note-item");
+        g.setAttribute("transform", `translate(${note.x}, ${note.y}) rotate(${note.rotate})`);
+
+        const inner = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        if (note.id === newlyAddedId) {
+          inner.setAttribute("class", "jar-note-new");
+        }
+        inner.innerHTML = getFoldedPaperSvg(note.shape, paper.fill, paper.stroke);
+        g.appendChild(inner);
+
+        // 쪽지 클릭 시 유리병 흔들림 이벤트 전파를 막고 해당 쪽지 열기
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openNoteModal(note.id);
+        });
+
+        jarNotesLayer.appendChild(g);
+      });
+    }
+
+    /* ==========================================================================
+       6. 새 쪽지 작성 및 유리병에 담기
+       ========================================================================== */
+    document.getElementById("btn-put-in-jar").addEventListener("click", () => {
+      if (state.isSealed) {
+        showToast("봉인된 유리병이에요! 먼저 봉인을 풀어주세요 🔓");
+        return;
+      }
+
+      const rawText = messageInput.value.trim();
+      if (!rawText) {
+        messageInput.focus();
+        showToast("유리병에 담을 따뜻한 이야기를 먼저 적어주세요 ✍️");
+        return;
+      }
+
+      const senderName = senderInput.value.trim() || "익명의 우체부";
+      const shapes = ["envelope", "star", "scroll"];
+      const randomShape = shapes[Math.floor(Math.random() * shapes.length)];
+
+      // 쌓인 개수에 따라 자연스럽게 위로 쌓이는 좌표 계산
+      const idx = state.notes.length;
+      const row = Math.floor(idx / 3);
+      const col = idx % 3;
+      const baseX = [104, 150, 196][col] + (Math.random() * 14 - 7);
+      const baseY = Math.max(155, 312 - row * 28 + (Math.random() * 8 - 4));
+      const randomRotate = Math.floor(Math.random() * 44 - 22);
+
+      const newNote = {
+        id: Date.now(),
+        mood: state.selectedMood,
+        paperId: state.selectedPaper,
+        sender: senderName,
+        date: formatTodayDate(),
+        text: rawText,
+        x: Math.round(baseX),
+        y: Math.round(baseY),
+        rotate: randomRotate,
+        shape: randomShape
+      };
+
+      state.notes.push(newNote);
+      renderJarNotes(newNote.id);
+      triggerAmbientBurst(16);
+
+      // 입력창 초기화
+      messageInput.value = "";
+      charCountEl.textContent = "0";
+      showToast("쪽지가 예쁘게 접혀 유리병 속에 담겼어요 💌");
+    });
+
+    /* ==========================================================================
+       7. 유리병 흔들기 & 타임캡슐 봉인 토글
+       ========================================================================== */
+    function shakeJar() {
+      jarContainer.classList.remove("shaking");
+      void jarContainer.offsetWidth; // 리플로우로 애니메이션 재시작 보장
+      jarContainer.classList.add("shaking");
+
+      // 병 속 쪽지들의 위치와 각도를 살짝 뒤섞어 찰랑이는 효과 연출
+      state.notes.forEach((note, idx) => {
+        const row = Math.floor(idx / 3);
+        const col = idx % 3;
+        note.x = Math.round([104, 150, 196][col] + (Math.random() * 20 - 10));
+        note.y = Math.round(Math.max(155, 312 - row * 28 + (Math.random() * 10 - 5)));
+        note.rotate = Math.floor(Math.random() * 56 - 28);
+      });
+
+      renderJarNotes();
+      triggerAmbientBurst(24);
+    }
+
+    jarContainer.addEventListener("click", shakeJar);
+    document.getElementById("btn-shake-jar").addEventListener("click", () => {
+      shakeJar();
+      showToast("유리병 속 기억들이 반짝이며 흔들려요 ✨");
+    });
+
+    function setSealedState(sealed) {
+      state.isSealed = sealed;
+      document.body.classList.toggle("is-sealed", sealed);
+      jarContainer.classList.toggle("jar-sealed", sealed);
+
+      if (sealed) {
+        sealBadgeEl.textContent = "밀랍 봉인 완료 🔒";
+        sealBadgeEl.classList.add("sealed");
+        sealBtnLabelEl.textContent = "🔓 봉인 해제하기";
+        triggerAmbientBurst(35);
+        showToast("코르크 마개와 붉은 밀랍 인장으로 타임캡슐을 봉인했어요! 🕯️");
+      } else {
+        sealBadgeEl.textContent = "열려 있는 캡슐";
+        sealBadgeEl.classList.remove("sealed");
+        sealBtnLabelEl.textContent = "🕯️ 타임캡슐 봉인하기";
+        showToast("봉인이 해제되었습니다. 새로운 쪽지를 담아보세요 ✍️");
+      }
+    }
+
+    document.getElementById("btn-toggle-seal").addEventListener("click", () => {
+      setSealedState(!state.isSealed);
+    });
+
+    document.getElementById("btn-unseal-desk").addEventListener("click", () => {
+      setSealedState(false);
+    });
+
+    /* ==========================================================================
+       8. 쪽지 펼쳐 읽기 모달 & 기획서 모달
+       ========================================================================== */
+    const noteModal = document.getElementById("note-modal");
+    const briefModal = document.getElementById("brief-modal");
+
+    function openNoteModal(noteId) {
+      if (state.notes.length === 0) {
+        showToast("아직 유리병에 담긴 기억이 없어요!");
+        return;
+      }
+      const target = state.notes.find((n) => n.id === noteId) || state.notes[0];
+      state.activeNoteId = target.id;
+
+      const moodObj = MOODS.find((m) => m.id === target.mood) || MOODS[0];
+      const paperObj = PAPER_COLORS.find((p) => p.id === target.paperId) || PAPER_COLORS[0];
+
+      document.getElementById("modal-mood-icon").textContent = moodObj.emoji;
+      document.getElementById("modal-note-date").textContent = target.date;
+      document.getElementById("modal-note-mood-label").textContent = `#${moodObj.label}의 기억`;
+      document.getElementById("modal-note-body").textContent = target.text;
+      document.getElementById("modal-note-sender").textContent = `From. ${target.sender}`;
+      document.getElementById("opened-sheet").style.backgroundColor = paperObj.sheet;
+
+      noteModal.classList.add("open");
+    }
+
+    function openRandomNote() {
+      if (state.notes.length === 0) {
+        showToast("먼저 첫 번째 기억 쪽지를 작성해 넣어보세요!");
+        return;
+      }
+      let candidates = state.notes;
+      if (state.notes.length > 1 && state.activeNoteId !== null) {
+        candidates = state.notes.filter((n) => n.id !== state.activeNoteId);
+      }
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      openNoteModal(picked.id);
+    }
+
+    document.getElementById("btn-random-read").addEventListener("click", openRandomNote);
+    document.getElementById("btn-another-note").addEventListener("click", openRandomNote);
+    document.getElementById("btn-close-note-modal").addEventListener("click", () => noteModal.classList.remove("open"));
+    document.getElementById("btn-confirm-note").addEventListener("click", () => noteModal.classList.remove("open"));
+
+    noteModal.addEventListener("click", (e) => {
+      if (e.target === noteModal) noteModal.classList.remove("open");
+    });
+
+    // 기획서 모달
+    document.getElementById("btn-open-brief").addEventListener("click", () => briefModal.classList.add("open"));
+    document.getElementById("btn-close-brief-modal").addEventListener("click", () => briefModal.classList.remove("open"));
+    briefModal.addEventListener("click", (e) => {
+      if (e.target === briefModal) briefModal.classList.remove("open");
+    });
+
+    // 샘플 초기화 버튼
+    document.getElementById("btn-reset-samples").addEventListener("click", () => {
+      state.notes = JSON.parse(JSON.stringify(INITIAL_SAMPLE_NOTES));
+      setSealedState(false);
+      renderJarNotes();
+      briefModal.classList.remove("open");
+      showToast("초기 샘플 쪽지 3개가 담긴 상태로 복원되었어요 🫙");
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
+    }
+
+    /* ==========================================================================
+       9. HTML5 Canvas 따뜻한 반딧불 & 별빛 파티클 애니메이션
+       ========================================================================== */
+    const canvas = document.getElementById("ambient-canvas");
+    const ctx = canvas.getContext("2d");
+    let cw = (canvas.width = window.innerWidth);
+    let ch = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
+    });
+
+    const fireflies = Array.from({ length: 34 }, () => ({
+      x: Math.random() * cw,
+      y: Math.random() * ch,
+      r: Math.random() * 2.6 + 1.2,
+      vx: Math.random() * 0.4 - 0.2,
+      vy: -(Math.random() * 0.35 + 0.12),
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    let burstParticles = [];
+
+    function triggerAmbientBurst(count = 20) {
+      const rect = jarContainer.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height * 0.55;
+      const colors = ["#D4A359", "#D96B52", "#5E7A68", "#F3C66F"];
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 3.8 + 1.2;
+        burstParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          r: Math.random() * 3.2 + 1.8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1.0
+        });
+      }
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, cw, ch);
+
+      // 은은하게 떠다니는 황금빛 반딧불
+      fireflies.forEach((f) => {
+        f.phase += 0.03;
+        const alpha = 0.25 + (Math.sin(f.phase) + 1) * 0.22;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 163, 89, ${alpha})`;
+        ctx.fill();
+
+        f.x += f.vx;
+        f.y += f.vy;
+        if (f.y < -10) {
+          f.y = ch + 10;
+          f.x = Math.random() * cw;
+        }
+        if (f.x < 0) f.x = cw;
+        if (f.x > cw) f.x = 0;
+      });
+
+      // 유리병 상호작용 시 피어오르는 파티클
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.restore();
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.life -= 0.018;
+        if (p.life <= 0) burstParticles.splice(i, 1);
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    /* ==========================================================================
+       10. 초기 실행
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      initControls();
+      renderJarNotes();
+      animateCanvas();
+    });
+  </script>
+</body>
+</html>
